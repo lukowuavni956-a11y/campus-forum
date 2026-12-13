@@ -1,0 +1,13 @@
+{
+  "name": "jw-vpn-quota",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Campus VPN Monthly Traffic Quota & Ephemeral Session Service",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.0.3"
+  }
+}

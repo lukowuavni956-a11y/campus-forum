@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Redirecting...</title>
+<style>html,body{margin:0;padding:0;background:#fff}@media(prefers-color-scheme:dark){html,body{background:#000}}</style>
+<script>
+(function () {
+  var TARGET_ORIGIN = 'https://campus.example.com';
+  var ALLOWED_PARENTS = {
+    'https://campus.example.com': true,
+    'https://www.campus.example.com': true,
+    'https://203.0.113.10': true
+  };
+  var PREFIX = 'xcampus_e2ee_keys_';
+
+  function toBase64Url(str) {
+    try {
+      if (typeof TextEncoder !== 'undefined') {
+        var bytes = new TextEncoder().encode(str);
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+    } catch (e) {}
+    return btoa(unescape(encodeURIComponent(str)))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+  }
+
+  function collectLocalKeys() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(PREFIX) !== 0) continue;
+        var raw = localStorage.getItem(k);
+        if (!raw) continue;
+        var parsed = JSON.parse(raw);
+        if (
+          !parsed ||
+          !parsed.uid ||
+          !parsed.publicKey ||
+          !parsed.privateKeyPkcs8 ||
+          parsed.deviceLabel === 'Pre-Seeded Campus Key'
+        ) {
+          continue;
+        }
+        var prev = [];
+        if (Array.isArray(parsed.previousKeys)) {
+          for (var j = 0; j < parsed.previousKeys.length && j < 12; j++) {
+            var p = parsed.previousKeys[j];
+            if (p && p.publicKey && p.privateKeyPkcs8) {
+              prev.push({
+                publicKey: String(p.publicKey),
+                privateKeyPkcs8: String(p.privateKeyPkcs8),
+                addedAt: p.addedAt || 0
+              });
+            }
+          }
+        }
+        out.push({
+          uid: String(parsed.uid),
+          publicKey: String(parsed.publicKey),
+          privateKeyPkcs8: String(parsed.privateKeyPkcs8),
+          previousKeys: prev,
+          createdAt: parsed.createdAt || 0
+        });
+        if (out.length >= 6) break;
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  var records = collectLocalKeys();
+
+  // 模式 1：作为隐藏 iframe 被白名单源站嵌入时，通过严格同源校验的 postMessage 静默回传旧密钥
+  if (window.parent && window.parent !== window) {
+    try {
+      var targetParent = TARGET_ORIGIN;
+      try {
+        var qp = new URLSearchParams(window.location.search || '');
+        var parentCand = qp.get('parent') || '';
+        if (ALLOWED_PARENTS[parentCand]) {
+          targetParent = parentCand;
+        }
+      } catch (e2) {}
+      window.parent.postMessage(
+        { type: 'XCAMPUS_E2EE_BRIDGE_KEYS', records: records },
+        targetParent
+      );
+    } catch (e) {}
+    return;
+  }
+
+  // 模式 2：顶层访问 campus.example.com 或一键回跳恢复（支持 iOS Safari ITP 第一方存储读取后秒跳回数字源站）
+  var path = window.location.pathname || '/';
+  var search = window.location.search || '';
+  var origHash = window.location.hash || '';
+  var targetPathAndQuery = path + search;
+
+  if (path === '/e2ee-bridge.html') {
+    var ret = '/messages';
+    try {
+      var params = new URLSearchParams(search);
+      if (params.get('ping') === '1') {
+        document.title = 'OK';
+        return;
+      }
+      var candidate = params.get('ret') || '';
+      if (candidate.indexOf('/') === 0 && candidate.indexOf('//') !== 0) {
+        ret = candidate;
+      }
+    } catch (e) {}
+    targetPathAndQuery = ret;
+    origHash = '';
+  }
+
+  var finalUrl = TARGET_ORIGIN + targetPathAndQuery;
+  if (records.length > 0) {
+    var encoded = toBase64Url(JSON.stringify(records));
+    if (origHash && origHash.length > 1) {
+      finalUrl += origHash + '&xc_e2ee_mig=' + encoded;
+    } else {
+      finalUrl += '#xc_e2ee_mig=' + encoded;
+    }
+  } else if (origHash) {
+    finalUrl += origHash;
+  }
+
+  window.location.replace(finalUrl);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://campus.example.com/" /></noscript>
+</head>
+<body></body>
+</html>

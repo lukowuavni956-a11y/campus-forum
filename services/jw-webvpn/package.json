@@ -1,0 +1,16 @@
+{
+  "name": "jw-webvpn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Campus Forum海外节点轻量多标签网页代理与字节级计费 Wisp 网关",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "@mercuryworkshop/bare-mux": "2.1.9",
+    "@mercuryworkshop/libcurl-transport": "^1.5.0",
+    "@mercuryworkshop/scramjet": "1.1.0",
+    "ws": "8.23.0"
+  }
+}

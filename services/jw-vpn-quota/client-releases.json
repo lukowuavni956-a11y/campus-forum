@@ -1,0 +1,32 @@
+{
+  "windows": {
+    "latestVersion": "2.2.8",
+    "minVersion": "2.2.8",
+    "forceUpdate": false,
+    "downloadUrl": "https://campus.example.com/client-pkg/Campus-VPN-Setup-x64-latest.exe",
+    "backupDownloadUrl": "https://203.0.113.10/client-pkg/Campus-VPN-Setup-x64-latest.exe",
+    "sha256": "",
+    "sizeBytes": 0,
+    "notes": "Example Windows client release metadata."
+  },
+  "android": {
+    "latestVersion": "5.23.5.0",
+    "minVersion": "5.23.5.0",
+    "forceUpdate": false,
+    "downloadUrl": "https://campus.example.com/client-pkg/Campus-VPN-Android-latest.apk",
+    "backupDownloadUrl": "https://203.0.113.10/client-pkg/Campus-VPN-Android-latest.apk",
+    "sha256": "",
+    "sizeBytes": 0,
+    "notes": "Example Android client release metadata."
+  },
+  "macos": {
+    "latestVersion": "2.0.0",
+    "minVersion": "2.0.0",
+    "forceUpdate": false,
+    "downloadUrl": "https://campus.example.com/client-pkg/Campus-VPN-macOS-latest.dmg",
+    "backupDownloadUrl": "https://203.0.113.10/client-pkg/Campus-VPN-macOS-latest.dmg",
+    "sha256": "",
+    "sizeBytes": 0,
+    "notes": ""
+  }
+}

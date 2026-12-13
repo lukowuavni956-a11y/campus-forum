@@ -1,0 +1,22 @@
+{
+  "name": "Campus Forum - 校园社区",
+  "short_name": "Campus Forum",
+  "description": "开源校园社区平台 — 校园动态交流、匿名墙、社团广场与端到端加密私信",
+  "display": "standalone",
+  "start_url": "/home",
+  "theme_color": "#ffffff",
+  "background_color": "#000000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/logo192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/logo512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

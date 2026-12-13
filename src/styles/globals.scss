@@ -1,0 +1,394 @@
+@use 'fonts';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --main-background: 255 255 255;
+    --main-search-background: 239 243 244;
+    --main-sidebar-background: 247 249 249;
+    --main-accent: var(--accent-blue);
+
+    --accent-yellow: 255 213 0;
+    --accent-blue: 29 155 240;
+    --accent-pink: 249 26 130;
+    --accent-purple: 120 87 255;
+    --accent-orange: 255 122 0;
+    --accent-green: 0 184 122;
+    --xcampus-build-rev: 7;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --main-background: 0 0 0;
+    --main-search-background: 32 35 39;
+    --main-sidebar-background: 22 24 28;
+  }
+
+  a,
+  input,
+  button,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply hover-animation bg-main-background font-twitter-chirp text-light-primary dark:text-dark-primary;
+  }
+}
+
+@layer components {
+  .hover-animation {
+    @apply transition-colors duration-200;
+  }
+
+  .custom-button {
+    @apply hover-animation rounded-full p-3 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .custom-underline {
+    @apply hover-animation underline decoration-transparent outline-none transition [text-decoration-thickness:1px] 
+           hover:decoration-inherit focus-visible:decoration-inherit;
+  }
+
+  .main-tab {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-[#878a8c] focus-visible:transition-shadow 
+           focus-visible:duration-200 dark:focus-visible:ring-white;
+  }
+
+  .accent-tab {
+    @apply main-tab #{'focus-visible:!ring-main-accent/80'};
+  }
+
+  .accent-bg-tab {
+    @apply focus-visible:bg-main-accent/10;
+  }
+
+  .dark-bg-tab {
+    @apply focus-visible:bg-light-primary/10 dark:focus-visible:bg-dark-primary/10;
+  }
+
+  .blur-picture {
+    @apply hover-animation accent-tab rounded-full transition hover:brightness-75 active:brightness-100;
+  }
+
+  .trim-alt {
+    @apply overflow-hidden text-ellipsis break-all [display:-webkit-box] [-webkit-line-clamp:1] [-webkit-box-orient:vertical];
+  }
+
+  .hover-card {
+    @apply hover:bg-black/[0.03] focus-visible:bg-black/[0.03] dark:hover:bg-white/[0.03]
+           dark:focus-visible:bg-white/[0.03];
+  }
+
+  .menu-container {
+    @apply z-10 rounded-md bg-main-background outline-none 
+           [box-shadow:#65778633_0px_0px_15px,_#65778626_0px_0px_3px_1px] 
+           dark:[box-shadow:#ffffff33_0px_0px_15px,_#ffffff26_0px_0px_3px_1px];
+  }
+
+  /* GPU 合成层流光骨架块：仅动画化 transform，零主线程重排重绘，兼顾亮/暗色与减少动画偏好 */
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: rgb(239 243 244);
+  }
+
+  .dark .skeleton-shimmer {
+    background-color: rgb(26 29 34);
+  }
+
+  .skeleton-shimmer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.72) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    animation: xcampus-skeleton-sweep 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .dark .skeleton-shimmer::after {
+    background-image: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.075) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer {
+      opacity: 0.75;
+    }
+
+    .skeleton-shimmer::after {
+      animation: none;
+      display: none;
+    }
+  }
+
+  /* 仅作用于折叠线以下的长列表卡片，延迟离屏渲染并绑定预估占位尺寸防止滚动条抖动 */
+  .feed-item-deferred {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 13.5rem;
+  }
+
+  /* 移动端聊天页外层视口锁定：仅通过属性 + 媒体查询控制，绝不污染内联 html/body.style.overflow */
+  @media (max-width: 767px) {
+    html[data-xcampus-chat-lock='true'],
+    html[data-xcampus-chat-lock='true'] body {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+  }
+
+  /* 原生 <dialog> 顶层模态框滚动链隔离（遵循 prevent-page-scroll-under-modal-dialog 规范，不设 html overflow:hidden） */
+  dialog.xcampus-native-dialog,
+  dialog.xcampus-native-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog.xcampus-native-dialog::backdrop {
+    background-color: rgba(15, 20, 25, 0.55);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .dark dialog.xcampus-native-dialog::backdrop {
+    background-color: rgba(91, 112, 131, 0.42);
+  }
+
+  .xcampus-accent-control {
+    accent-color: rgb(var(--main-accent));
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 自适应内联多行输入框（遵循 form-fields-automatically-fit-contents，固定横向宽度防止占位符收缩跳动） */
+  textarea.xcampus-autosize-textarea {
+    field-sizing: content;
+    height: auto;
+    width: 100%;
+    min-block-size: 2.35rem;
+    max-block-size: 9rem;
+  }
+
+  /* 语义化环形字数进度条（基于原生 <progress> 元素，遵循 progress-ring 规范与降级策略） */
+  .xcampus-progress-ring-wrapper {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  progress.xcampus-progress-ring {
+    --size: 20px;
+    --thickness: 2.2px;
+    --track-color: rgb(207 217 222);
+    --fill-color: rgb(var(--main-accent));
+    appearance: none;
+    -webkit-appearance: none;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--fill-color) calc(var(--xcampus-ring-val, 0) * 1%),
+      var(--track-color) 0
+    );
+    background-clip: border-area;
+    border: var(--thickness) solid transparent;
+    background-origin: border-box;
+    transition: --xcampus-ring-val 0s ease-in-out, width 0.18s ease, height 0.18s ease;
+  }
+
+  .dark progress.xcampus-progress-ring {
+    --track-color: rgb(47 51 54);
+  }
+
+  progress.xcampus-progress-ring[data-state='warn'] {
+    --size: 28px;
+    --thickness: 2.4px;
+    --fill-color: rgb(var(--accent-yellow));
+  }
+
+  progress.xcampus-progress-ring[data-state='exceeded'] {
+    --size: 28px;
+    --thickness: 2.4px;
+    --fill-color: #f4212e;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    progress.xcampus-progress-ring {
+      transition-duration: 0.25s, 0.18s, 0.18s;
+    }
+  }
+
+  @supports not (background-clip: border-area) {
+    progress.xcampus-progress-ring {
+      -webkit-mask-image: radial-gradient(
+        transparent calc(50% - var(--thickness)),
+        black calc(50% - var(--thickness) + 0.5px)
+      );
+      mask-image: radial-gradient(
+        transparent calc(50% - var(--thickness)),
+        black calc(50% - var(--thickness) + 0.5px)
+      );
+      border: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    progress.xcampus-progress-ring {
+      forced-color-adjust: none;
+      --fill-color: CanvasText;
+      --track-color: Canvas;
+    }
+  }
+
+  progress.xcampus-progress-ring::-webkit-progress-bar {
+    display: none;
+    background: none;
+  }
+
+  progress.xcampus-progress-ring::-webkit-progress-value {
+    display: none;
+    background: none;
+  }
+
+  progress.xcampus-progress-ring::-moz-progress-bar {
+    display: none;
+    background: none;
+  }
+
+  progress.xcampus-progress-ring::slider-fill {
+    display: none;
+    background: none;
+  }
+
+  /* 原生水平进度条定制（严格遵循 modern-web-guidance `progress` 规范，分离 -webkit- 与 -moz- 伪元素） */
+  progress.xcampus-quota-progress {
+    appearance: none;
+    border: 0 solid;
+    overflow: hidden;
+    overflow: clip;
+    inline-size: 100%;
+    block-size: 0.5rem;
+    --progress-bar-radius: 1e5px;
+    border-radius: var(--progress-bar-radius);
+    background: var(--progress-bar-track, rgb(239 243 244));
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+  }
+
+  .dark progress.xcampus-quota-progress {
+    --progress-bar-track: rgb(47 51 54);
+  }
+
+  progress.xcampus-quota-progress::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  progress.xcampus-quota-progress::-webkit-progress-value {
+    background: var(--progress-bar-fill, rgb(29 155 240));
+    border-radius: var(--progress-bar-radius);
+    transition: inline-size 0.3s;
+  }
+
+  progress.xcampus-quota-progress::-moz-progress-bar {
+    background: var(--progress-bar-fill, rgb(29 155 240));
+    border-radius: var(--progress-bar-radius);
+    transition: inline-size 0.3s;
+  }
+
+  /* 原生模态 <dialog> 滚动隔离（遵循 modern-web-guidance `dialog` 规范） */
+  dialog.xcampus-modal-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog.xcampus-modal-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(0 0 0 / 0.45);
+    backdrop-filter: blur(2px);
+  }
+
+  /* 兼容 Chrome < 87（如教室希沃白板一体机 Chrome/86）缺失 CSS `inset` 简写属性的四向显式定位兜底 */
+  .inset-0 {
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    left: 0px;
+  }
+
+  .inset-3 {
+    top: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
+  }
+
+  .inset-x-0 {
+    left: 0px;
+    right: 0px;
+  }
+
+  .inset-y-0 {
+    top: 0px;
+    bottom: 0px;
+  }
+
+  .inset-x-3 {
+    left: 0.75rem;
+    right: 0.75rem;
+  }
+
+  /* 兼容 Chrome < 108（含希沃白板 Chrome/86）不支持 dvh 动态视口单位的传统 vh 高度兜底 */
+  .h-\[100dvh\] {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .max-h-\[100dvh\] {
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+
+  .max-h-\[85dvh\] {
+    max-height: 85vh;
+    max-height: 85dvh;
+  }
+
+  .max-h-\[88dvh\] {
+    max-height: 88vh;
+    max-height: 88dvh;
+  }
+}
+
+@property --xcampus-ring-val {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes xcampus-skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}

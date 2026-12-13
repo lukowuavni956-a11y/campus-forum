@@ -1,0 +1,37 @@
+// src/pages/api/feed/following.ts
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { authenticateActiveUser } from '@server/auth';
+import { getFollowingFeed } from '@server/recommendation';
+import { enforceAntiScraper } from '@server/rateLimit';
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== 'GET') {
+    return res.status(405).json({ success: false, error: 'Method Not Allowed', code: 'METHOD_NOT_ALLOWED' });
+  }
+
+  if (!enforceAntiScraper(req, res, { category: 'feed' })) {
+    return;
+  }
+
+  const auth = authenticateActiveUser(req, res);
+  if (!auth) return;
+
+  try {
+    const rawLimit = parseInt(req.query.limit as string, 10) || 25;
+    const limit = Math.min(Math.max(1, rawLimit), 50);
+    const cursor = req.query.cursor ? parseInt(req.query.cursor as string, 10) : undefined;
+
+    const jsonStr = await getFollowingFeed({
+      viewerUid: auth.user.uid,
+      limit,
+      cursor
+    });
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return res.status(200).send(jsonStr);
+  } catch (error: any) {
+    console.error('[API /api/feed/following Error]:', error);
+    return res.status(500).json({ success: false, error: '服务器内部错误', code: 'INTERNAL_SERVER_ERROR' });
+  }
+}
